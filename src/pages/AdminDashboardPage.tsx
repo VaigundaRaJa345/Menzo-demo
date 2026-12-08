@@ -155,9 +155,27 @@ export const AdminDashboardPage: React.FC = () => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
+      if (typeof reader.result !== 'string') return;
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 900;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          setForm((prev) => ({ ...prev, imageUrl: compressed }));
+        } else {
+          setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
+        }
+      };
+      img.onerror = () => {
         setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
-      }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -537,16 +555,25 @@ export const AdminDashboardPage: React.FC = () => {
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                           {deleteConfirmId === product.id ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                deleteProduct(product.id);
-                                setDeleteConfirmId(null);
-                              }}
-                              className="px-2.5 py-1.5 bg-[#991B1B] text-white text-[11px] font-medium"
-                            >
-                              Confirm
-                            </button>
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteProduct(product.id);
+                                  setDeleteConfirmId(null);
+                                }}
+                                className="px-2.5 py-1.5 bg-[#991B1B] text-white text-[11px] font-medium"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteConfirmId(null)}
+                                className="px-2 py-1.5 border border-[#D8D3C9] text-[11px] text-[#5C574F] hover:text-[#111111]"
+                              >
+                                Cancel
+                              </button>
+                            </div>
                           ) : (
                             <button
                               type="button"
@@ -621,9 +648,11 @@ export const AdminDashboardPage: React.FC = () => {
                           min={1}
                           value={product.price}
                           onChange={(e) =>
-                            updateProduct(product.id, {
-                              price: Math.max(1, Number(e.target.value) || 0),
-                            })
+                            updateProduct(
+                              product.id,
+                              { price: Math.max(1, Number(e.target.value) || 0) },
+                              true
+                            )
                           }
                           className="w-24 bg-[#FAF9F7] border border-[#D8D3C9] px-2.5 py-1.5 text-xs tabular-nums"
                         />
@@ -635,11 +664,15 @@ export const AdminDashboardPage: React.FC = () => {
                           value={product.originalPrice || ''}
                           placeholder="None"
                           onChange={(e) =>
-                            updateProduct(product.id, {
-                              originalPrice: e.target.value
-                                ? Number(e.target.value)
-                                : undefined,
-                            })
+                            updateProduct(
+                              product.id,
+                              {
+                                originalPrice: e.target.value
+                                  ? Number(e.target.value)
+                                  : undefined,
+                              },
+                              true
+                            )
                           }
                           className="w-24 bg-[#FAF9F7] border border-[#D8D3C9] px-2.5 py-1.5 text-xs tabular-nums"
                         />
@@ -650,9 +683,11 @@ export const AdminDashboardPage: React.FC = () => {
                           min={0}
                           value={product.stockCount}
                           onChange={(e) =>
-                            updateProduct(product.id, {
-                              stockCount: Math.max(0, Number(e.target.value) || 0),
-                            })
+                            updateProduct(
+                              product.id,
+                              { stockCount: Math.max(0, Number(e.target.value) || 0) },
+                              true
+                            )
                           }
                           className="w-20 bg-[#FAF9F7] border border-[#D8D3C9] px-2.5 py-1.5 text-xs tabular-nums"
                         />

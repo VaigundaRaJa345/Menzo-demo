@@ -1,23 +1,68 @@
 import { CollectionCardMeta, OrderRecord, Product, ProductCategory } from '../types';
 
+import heroCampaignImg from '../assets/images/menzo_hero_campaign_1795714024727.jpg';
+import brandStoryImg from '../assets/images/menzo_brand_story_1795714025252.jpg';
+import graphicTeeImg from '../assets/images/menzo_prod_graphic_tee_1795714025359.jpg';
+import cottonTeeImg from '../assets/images/menzo_prod_cotton_tee_1795714026262.jpg';
+import linenShirtImg from '../assets/images/menzo_prod_linen_shirt_1795714027472.jpg';
+import relaxedOvershirtImg from '../assets/images/menzo_prod_relaxed_overshirt_1795714029163.jpg';
+import everydayHoodieImg from '../assets/images/menzo_prod_everyday_hoodie_1795714031546.jpg';
+import classicPoloImg from '../assets/images/menzo_prod_classic_polo_1795714031721.jpg';
+import casualTrousersImg from '../assets/images/menzo_prod_casual_trousers_1795714031823.jpg';
+import streetwearCargoImg from '../assets/images/menzo_prod_streetwear_cargo_1795714031341.jpg';
+import campShirtImg from '../assets/images/menzo_prod_camp_shirt_1795714031965.jpg';
+import denimJacketImg from '../assets/images/menzo_prod_denim_jacket_1795714039364.jpg';
+
 /**
- * Generated Editorial Assets for Menzo Clothing Demo
- * Replace these paths with Menzo Clothing's actual product photography or CDN URLs when launching.
+ * Bundled Editorial Assets for Menzo Clothing Demo
+ * Imported as ES modules so Vite bundles and optimizes them cleanly on Vercel.
+ * Replace these imports with Menzo Clothing's actual product photography or CDN URLs when launching.
  */
 export const EDITORIAL_MEDIA = {
-  heroCampaign: '/src/assets/images/menzo_hero_campaign_1795714024727.jpg',
-  brandStory: '/src/assets/images/menzo_brand_story_1795714025252.jpg',
-  graphicTee: '/src/assets/images/menzo_prod_graphic_tee_1795714025359.jpg',
-  cottonTee: '/src/assets/images/menzo_prod_cotton_tee_1795714026262.jpg',
-  linenShirt: '/src/assets/images/menzo_prod_linen_shirt_1795714027472.jpg',
-  relaxedOvershirt: '/src/assets/images/menzo_prod_relaxed_overshirt_1795714029163.jpg',
-  everydayHoodie: '/src/assets/images/menzo_prod_everyday_hoodie_1795714031546.jpg',
-  classicPolo: '/src/assets/images/menzo_prod_classic_polo_1795714031721.jpg',
-  casualTrousers: '/src/assets/images/menzo_prod_casual_trousers_1795714031823.jpg',
-  streetwearCargo: '/src/assets/images/menzo_prod_streetwear_cargo_1795714031341.jpg',
-  campShirt: '/src/assets/images/menzo_prod_camp_shirt_1795714031965.jpg',
-  denimJacket: '/src/assets/images/menzo_prod_denim_jacket_1795714039364.jpg',
+  heroCampaign: heroCampaignImg,
+  brandStory: brandStoryImg,
+  graphicTee: graphicTeeImg,
+  cottonTee: cottonTeeImg,
+  linenShirt: linenShirtImg,
+  relaxedOvershirt: relaxedOvershirtImg,
+  everydayHoodie: everydayHoodieImg,
+  classicPolo: classicPoloImg,
+  casualTrousers: casualTrousersImg,
+  streetwearCargo: streetwearCargoImg,
+  campShirt: campShirtImg,
+  denimJacket: denimJacketImg,
 } as const;
+
+const BUNDLED_IMAGE_LOOKUP: Record<string, string> = {
+  menzo_hero_campaign_1795714024727: heroCampaignImg,
+  menzo_brand_story_1795714025252: brandStoryImg,
+  menzo_prod_graphic_tee_1795714025359: graphicTeeImg,
+  menzo_prod_cotton_tee_1795714026262: cottonTeeImg,
+  menzo_prod_linen_shirt_1795714027472: linenShirtImg,
+  menzo_prod_relaxed_overshirt_1795714029163: relaxedOvershirtImg,
+  menzo_prod_everyday_hoodie_1795714031546: everydayHoodieImg,
+  menzo_prod_classic_polo_1795714031721: classicPoloImg,
+  menzo_prod_casual_trousers_1795714031823: casualTrousersImg,
+  menzo_prod_streetwear_cargo_1795714031341: streetwearCargoImg,
+  menzo_prod_camp_shirt_1795714031965: campShirtImg,
+  menzo_prod_denim_jacket_1795714039364: denimJacketImg,
+};
+
+/**
+ * Ensures any cached localStorage image URL pointing to a built-in demo asset
+ * always resolves to the current Vite-bundled production URL across deploys.
+ */
+export function resolveBundledImage(url: string): string {
+  if (!url || url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  for (const [key, resolvedUrl] of Object.entries(BUNDLED_IMAGE_LOOKUP)) {
+    if (url.includes(key)) {
+      return resolvedUrl;
+    }
+  }
+  return url;
+}
 
 export const CATEGORIES: ProductCategory[] = [
   'T-Shirts',

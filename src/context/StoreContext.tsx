@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { INITIAL_DEMO_ORDERS, INITIAL_PRODUCTS } from '../data/products';
+import {
+  INITIAL_DEMO_ORDERS,
+  INITIAL_PRODUCTS,
+  resolveBundledImage,
+} from '../data/products';
 import { STORE_CONFIG } from '../data/storeConfig';
 import {
   CartItem,
@@ -64,7 +68,7 @@ interface StoreContextValue {
 
   // Admin product CRUD
   addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'reviews' | 'popularityScore'>) => Product;
-  updateProduct: (productId: string, updates: Partial<Product>) => void;
+  updateProduct: (productId: string, updates: Partial<Product>, silent?: boolean) => void;
   deleteProduct: (productId: string) => void;
   resetDemoCatalog: () => void;
 }
@@ -83,18 +87,33 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 }
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>(() =>
-    loadFromStorage<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS)
-  );
-  const [cart, setCart] = useState<CartItem[]>(() =>
-    loadFromStorage<CartItem[]>(STORAGE_KEYS.cart, [])
-  );
+  const [products, setProducts] = useState<Product[]>(() => {
+    const stored = loadFromStorage<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS);
+    return stored.map((product) => ({
+      ...product,
+      images: product.images.map(resolveBundledImage),
+    }));
+  });
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    const stored = loadFromStorage<CartItem[]>(STORAGE_KEYS.cart, []);
+    return stored.map((item) => ({
+      ...item,
+      image: resolveBundledImage(item.image),
+    }));
+  });
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadFromStorage<string[]>(STORAGE_KEYS.wishlist, [])
   );
-  const [orders, setOrders] = useState<OrderRecord[]>(() =>
-    loadFromStorage<OrderRecord[]>(STORAGE_KEYS.orders, INITIAL_DEMO_ORDERS)
-  );
+  const [orders, setOrders] = useState<OrderRecord[]>(() => {
+    const stored = loadFromStorage<OrderRecord[]>(STORAGE_KEYS.orders, INITIAL_DEMO_ORDERS);
+    return stored.map((order) => ({
+      ...order,
+      items: order.items.map((item) => ({
+        ...item,
+        image: resolveBundledImage(item.image),
+      })),
+    }));
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -314,11 +333,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return newProd;
   };
 
-  const updateProduct = (productId: string, updates: Partial<Product>) => {
+  const updateProduct = (
+    productId: string,
+    updates: Partial<Product>,
+    silent = false
+  ) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, ...updates } : p))
     );
-    showToast('Product updated successfully');
+    if (!silent) {
+      showToast('Product updated successfully');
+    }
   };
 
   const deleteProduct = (productId: string) => {

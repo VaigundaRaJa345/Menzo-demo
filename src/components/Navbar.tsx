@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { useStore } from '../context/StoreContext';
 import { SafeImage } from './SafeImage';
@@ -15,7 +15,7 @@ const NAV_ITEMS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { cartCount, setIsCartOpen } = useStore();
+  const { cartCount, wishlist, setIsCartOpen } = useStore();
   const navigate = useNavigate();
 
   const [showAnnouncement, setShowAnnouncement] = useState(true);
@@ -116,7 +116,7 @@ export const Navbar: React.FC = () => {
             ))}
           </nav>
 
-          {/* Right Zone: Search & Shopping Bag */}
+          {/* Right Zone: Search, Saved Wishlist & Shopping Bag */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
@@ -131,6 +131,23 @@ export const Navbar: React.FC = () => {
                 <Search className="w-[18px] h-[18px] stroke-[1.75]" />
               )}
             </button>
+
+            <Link
+              to="/shop?saved=1"
+              aria-label={`View saved wishlist (${wishlist.length} items)`}
+              className="relative w-10 h-10 flex items-center justify-center text-[#111111] hover:bg-[#F3F1EC] transition-colors"
+            >
+              <Heart
+                className={`w-[18px] h-[18px] stroke-[1.75] ${
+                  wishlist.length > 0 ? 'fill-[#111111]' : ''
+                }`}
+              />
+              {wishlist.length > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[14px] h-[14px] px-0.5 bg-[#111111] text-[#FAF9F7] text-[9px] font-semibold flex items-center justify-center tabular-nums">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
 
             <button
               type="button"

@@ -37,7 +37,9 @@ export const ProductDetailPage: React.FC = () => {
   const [sizeError, setSizeError] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [openAccordion, setOpenAccordion] = useState<'details' | 'care' | 'delivery'>('details');
+  const [openAccordion, setOpenAccordion] = useState<'details' | 'care' | 'delivery' | null>(
+    'details'
+  );
 
   // Review form state
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
@@ -48,7 +50,7 @@ export const ProductDetailPage: React.FC = () => {
   const [reviewComment, setReviewComment] = useState('');
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo(0, 0);
     setActiveImageIndex(0);
     setQuantity(1);
     setSizeError(false);
@@ -435,8 +437,9 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() =>
-                    setOpenAccordion(openAccordion === 'details' ? 'care' : 'details')
+                    setOpenAccordion(openAccordion === 'details' ? null : 'details')
                   }
+                  aria-expanded={openAccordion === 'details'}
                   className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-[#111111]"
                 >
                   <span>Product Details &amp; Fabric</span>
@@ -470,8 +473,9 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() =>
-                    setOpenAccordion(openAccordion === 'care' ? 'details' : 'care')
+                    setOpenAccordion(openAccordion === 'care' ? null : 'care')
                   }
+                  aria-expanded={openAccordion === 'care'}
                   className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-[#111111]"
                 >
                   <span>Care Instructions</span>
@@ -495,8 +499,9 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() =>
-                    setOpenAccordion(openAccordion === 'delivery' ? 'details' : 'delivery')
+                    setOpenAccordion(openAccordion === 'delivery' ? null : 'delivery')
                   }
+                  aria-expanded={openAccordion === 'delivery'}
                   className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-[#111111]"
                 >
                   <span>Delivery &amp; Returns</span>

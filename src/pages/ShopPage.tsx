@@ -14,12 +14,13 @@ interface ShopPageProps {
 }
 
 export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
-  const { products } = useStore();
+  const { products, wishlist } = useStore();
   const { slug } = useParams<{ slug?: CollectionSlug }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialCategory = (searchParams.get('category') as ProductCategory | null) || 'All';
   const initialQuery = searchParams.get('q') || '';
+  const initialSavedOnly = searchParams.get('saved') === '1';
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedCollection, setSelectedCollection] = useState<string>(
@@ -29,14 +30,17 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
   const [priceRange, setPriceRange] = useState<PriceRange>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [query, setQuery] = useState<string>(initialQuery);
+  const [savedOnly, setSavedOnly] = useState<boolean>(initialSavedOnly);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Sync URL params when navigating between routes
   useEffect(() => {
     const paramCat = searchParams.get('category');
     const paramQ = searchParams.get('q');
+    const paramSaved = searchParams.get('saved') === '1';
     setSelectedCategory(paramCat || 'All');
     setQuery(paramQ || '');
+    setSavedOnly(paramSaved);
   }, [searchParams]);
 
   useEffect(() => {
@@ -53,20 +57,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
     (c) => c.slug === selectedCollection
   );
 
-  const pageTitle =
-    mode === 'new-arrivals'
-      ? 'New Arrivals'
-      : activeCollectionMeta
-      ? activeCollectionMeta.title
-      : mode === 'collections'
-      ? 'Collections'
-      : 'Shop All';
+  const pageTitle = savedOnly
+    ? 'Saved Wishlist'
+    : mode === 'new-arrivals'
+    ? 'New Arrivals'
+    : activeCollectionMeta
+    ? activeCollectionMeta.title
+    : mode === 'collections'
+    ? 'Collections'
+    : 'Shop All';
 
-  const pageSubtitle =
-    activeCollectionMeta?.subtitle ||
-    (mode === 'new-arrivals'
-      ? 'Latest contemporary silhouettes, freshly tailored for everyday comfort.'
-      : 'Explore the complete Menzo Clothing demonstration catalog across tops, layering, and tailored bottoms.');
+  const pageSubtitle = savedOnly
+    ? 'Pieces you saved while exploring Menzo Clothing.'
+    : activeCollectionMeta?.subtitle ||
+      (mode === 'new-arrivals'
+        ? 'Latest contemporary silhouettes, freshly tailored for everyday comfort.'
+        : 'Explore the complete Menzo Clothing demonstration catalog across tops, layering, and tailored bottoms.');
 
   useEffect(() => {
     document.title = `${pageTitle} — Menzo Clothing`;
@@ -105,6 +111,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
       }
       if (priceRange === 'above-2500' && product.price <= 2500) return false;
 
+      if (savedOnly && !wishlist.includes(product.id)) {
+        return false;
+      }
+
       if (normalizedQuery) {
         const haystack = `${product.name} ${product.category} ${product.color} ${product.shortDescription} ${product.fabric}`.toLowerCase();
         if (!haystack.includes(normalizedQuery)) return false;
@@ -128,6 +138,8 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
     });
   }, [
     products,
+    wishlist,
+    savedOnly,
     selectedCategory,
     selectedCollection,
     selectedSize,
@@ -137,6 +149,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
   ]);
 
   const hasActiveFilters =
+    savedOnly ||
     selectedCategory !== 'All' ||
     selectedSize !== 'All' ||
     priceRange !== 'all' ||
@@ -148,6 +161,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
     setSelectedSize('All');
     setPriceRange('all');
     setQuery('');
+    setSavedOnly(false);
     if (mode !== 'new-arrivals' && !slug) {
       setSelectedCollection('all');
     }
@@ -268,6 +282,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({ mode = 'shop' }) => {
               mobileFiltersOpen ? 'block' : 'hidden lg:block'
             }`}
           >
+            {/* Saved Wishlist Toggle */}
+            <div className="pb-6 border-b border-[#E4E0D8]">
+              <button
+                type="button"
+                onClick={() => setSavedOnly((prev) => !prev)}
+                className={`w-full py-2.5 px-3.5 text-xs font-medium tracking-[0.08em] uppercase border transition-colors flex items-center justify-between ${
+                  savedOnly
+                    ? 'bg-[#111111] text-[#FAF9F7] border-[#111111]'
+                    : 'bg-white text-[#111111] border-[#D8D3C9] hover:border-[#111111]'
+                }`}
+              >
+                <span>Saved Wishlist</span>
+                <span className="tabular-nums">({wishlist.length})</span>
+              </button>
+            </div>
+
             {/* Category Filter */}
             <div>
               <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] mb-3.5">

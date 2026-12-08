@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Heart, Plus } from 'lucide-react';
+import { Eye, Heart, Plus, X } from 'lucide-react';
 import { Product } from '../types';
 import { formatINR } from '../data/storeConfig';
 import { useStore } from '../context/StoreContext';
@@ -95,9 +95,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <div className="absolute inset-x-3 bottom-3">
             {showQuickSizes ? (
               <div className="bg-[#FAF9F7]/96 backdrop-blur-sm p-2.5 border border-[#E4E0D8]">
-                <p className="text-[10px] tracking-[0.12em] uppercase text-[#5C574F] text-center mb-2">
-                  Select Size to Add
-                </p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-[10px] tracking-[0.12em] uppercase text-[#5C574F]">
+                    Select Size
+                  </p>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setShowQuickSizes(false);
+                    }}
+                    aria-label="Close size selector"
+                    className="p-0.5 text-[#5C574F] hover:text-[#111111]"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {product.sizes.map((size) => (
                     <button
